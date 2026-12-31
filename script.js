@@ -1,5 +1,5 @@
 // =========================================================================
-// EDIT YOUR TEXT & PHONE NUMBER HERE (ONLY CHANGE TEXT INSIDE THE QUOTES)
+// EDIT YOUR TEXT, PHONE NUMBER & SONGS HERE
 // =========================================================================
 const CONFIG = {
   topTag: "For You Only",                          // <<< EDIT HERE: Small top label
@@ -11,7 +11,14 @@ const CONFIG = {
 
   closingLine: "If this made you smile even a little, let's start the year with a quick call ✨", // <<< EDIT HERE
   phoneNumber: "+917001224848",                    // <<< EDIT HERE: Replace XXXXXXXXXX with your 10-digit number
-  signature: "— Waiting for your call 💫"          // <<< EDIT HERE
+  signature: "— Waiting for your call 💫",         // <<< EDIT HERE
+
+  // Music toggle text
+  musicPlayLabel: "Tap here if you wanna listen",  // <<< EDIT HERE
+  musicPauseLabel: "Playing... tap to pause",      // <<< EDIT HERE
+
+  // Exact filenames of your two songs in the same folder
+  playlist: ["music.mp3", "music2.mp3"]            // <<< EDIT HERE if your filenames are different
 };
 
 // Load text into the page
@@ -22,6 +29,54 @@ document.getElementById("quoteText").textContent = CONFIG.quote;
 document.getElementById("closingLine").textContent = CONFIG.closingLine;
 document.getElementById("callBtn").href = "tel:" + CONFIG.phoneNumber;
 document.getElementById("signature").textContent = CONFIG.signature;
+
+// =========================================================================
+// TWO-SONG PLAYLIST LOGIC (music.mp3 -> music2.mp3)
+// =========================================================================
+let currentTrack = 0;
+const bgMusic = document.getElementById("bgMusic");
+bgMusic.loop = false;
+bgMusic.src = CONFIG.playlist[currentTrack];
+
+bgMusic.addEventListener("ended", () => {
+  currentTrack = (currentTrack + 1) % CONFIG.playlist.length;
+  bgMusic.src = CONFIG.playlist[currentTrack];
+  bgMusic.play();
+});
+
+const musicButtons = [
+  {
+    btn: document.getElementById("musicBtn"),
+    icon: document.getElementById("musicIcon"),
+    label: document.getElementById("musicLabel")
+  },
+  {
+    btn: document.getElementById("musicBtnCard"),
+    icon: document.getElementById("musicIconCard"),
+    label: document.getElementById("musicLabelCard")
+  }
+];
+
+function updateMusicUI(isPlaying) {
+  musicButtons.forEach(({ btn, icon, label }) => {
+    btn.classList.toggle("playing", isPlaying);
+    icon.textContent = isPlaying ? "⏸️" : "🎵";
+    label.textContent = isPlaying ? CONFIG.musicPauseLabel : CONFIG.musicPlayLabel;
+  });
+}
+
+function toggleMusic() {
+  if (bgMusic.paused) {
+    bgMusic.play().then(() => updateMusicUI(true)).catch(() => {
+      alert("Make sure music.mp3 and music2.mp3 are uploaded in the same folder.");
+    });
+  } else {
+    bgMusic.pause();
+    updateMusicUI(false);
+  }
+}
+
+musicButtons.forEach(({ btn }) => btn.addEventListener("click", toggleMusic));
 
 // Open Note Animation
 const openBtn = document.getElementById("openBtn");
